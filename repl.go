@@ -40,8 +40,9 @@ func getCommands() map[string]cliCommand {
 			callback:    commandMapb,
 		},
 		"explore": {
-			name:     "explore",
-			callback: commandExplore,
+			name:        "explore <location_name>",
+			description: "Explore a location",
+			callback:    commandExplore,
 		},
 	}
 }
@@ -87,7 +88,10 @@ func startRepl(cfg *config) {
 		}
 
 		commandName := cleaned[0]
-		args := cleaned[1:]
+		args := []string{}
+		if len(cleaned) > 1 {
+			args = cleaned[1:]
+		}
 
 		command, ok := cfg.commands[commandName]
 		if !ok {

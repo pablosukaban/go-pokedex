@@ -3,7 +3,6 @@ package main
 import "fmt"
 
 func commandExplore(cfg *config, args ...string) error {
-
 	if len(args) == 0 {
 		return fmt.Errorf("no args for request")
 	}
@@ -20,7 +19,7 @@ func commandExplore(cfg *config, args ...string) error {
 
 	fmt.Println("Found Pokemon:")
 
-	for _, encounter := range data.Pokemon_encounters {
+	for _, encounter := range data.PokemonEncounters {
 		fmt.Printf(" - %s\n", encounter.Pokemon.Name)
 	}
 
