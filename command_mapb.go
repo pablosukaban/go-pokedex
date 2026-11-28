@@ -4,14 +4,14 @@ import (
 	"fmt"
 )
 
-func commandMapb(cfg *config) error {
+func commandMapb(cfg *config, args ...string) error {
 	locationAreaURL := cfg.mapURLPrev
 	if locationAreaURL == "" {
 		fmt.Println("you're on the first page")
 		return nil
 	}
 
-	locAreaResp, err := cfg.pokeAPI.GetPokemons(locationAreaURL)
+	locAreaResp, err := cfg.pokeAPI.GetLocAreas(locationAreaURL)
 	if err != nil {
 		return err
 	}

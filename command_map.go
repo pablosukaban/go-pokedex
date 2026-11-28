@@ -4,13 +4,13 @@ import (
 	"fmt"
 )
 
-func commandMap(cfg *config) error {
-	locationAreaURL := "https://pokeapi.co/api/v2/location-area/"
+func commandMap(cfg *config, args ...string) error {
+	locationAreaURL := "https://pokeapi.co/api/v2/location-area/?offset=0&limit=20"
 	if cfg.mapURLNext != "" {
 		locationAreaURL = cfg.mapURLNext
 	}
 
-	locAreaResp, err := cfg.pokeAPI.GetPokemons(locationAreaURL)
+	locAreaResp, err := cfg.pokeAPI.GetLocAreas(locationAreaURL)
 	if err != nil {
 		return err
 	}

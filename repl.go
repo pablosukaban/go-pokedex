@@ -9,6 +9,14 @@ import (
 	"github.com/pablosukaban/go-pokedex/pokeapi"
 )
 
+const (
+	MAP_COMMAND     = "map"
+	MAPB_COMMAND    = "mapb"
+	HELP_COMMAND    = "help"
+	EXIT_COMMAND    = "exit"
+	EXPLORE_COMMAND = "explore"
+)
+
 func getCommands() map[string]cliCommand {
 	return map[string]cliCommand{
 		"exit": {
@@ -31,6 +39,10 @@ func getCommands() map[string]cliCommand {
 			description: "Get the previous page of locations",
 			callback:    commandMapb,
 		},
+		"explore": {
+			name:     "explore",
+			callback: commandExplore,
+		},
 	}
 }
 
@@ -44,7 +56,7 @@ type config struct {
 type cliCommand struct {
 	name        string
 	description string
-	callback    func(*config) error
+	callback    func(*config, ...string) error
 }
 
 func cleanInput(text string) []string {
@@ -73,13 +85,16 @@ func startRepl(cfg *config) {
 			fmt.Println("no text")
 			continue
 		}
-		first := cleaned[0]
-		command, ok := cfg.commands[first]
+
+		commandName := cleaned[0]
+		args := cleaned[1:]
+
+		command, ok := cfg.commands[commandName]
 		if !ok {
 			fmt.Println("Unknown command")
 			continue
 		}
-		if err := command.callback(cfg); err != nil {
+		if err := command.callback(cfg, args...); err != nil {
 			fmt.Println(err)
 			continue
 		}

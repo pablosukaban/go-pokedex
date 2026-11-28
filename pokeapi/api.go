@@ -2,24 +2,13 @@ package pokeapi
 
 import (
 	"encoding/json"
+	"fmt"
 	"io"
 	"net/http"
 	"time"
+
+	"github.com/pablosukaban/go-pokedex/pokecache"
 )
-
-type Client struct {
-	httpClient http.Client
-}
-
-type locationAreaResponse struct {
-	Count    int    `json:"count"`
-	Next     string `json:"next"`
-	Previous string `json:"previous"`
-	Results  []struct {
-		Name string `json:"name"`
-		URL  string `json:"url"`
-	}
-}
 
 func NewClient(timeout time.Duration) Client {
 	return Client{
@@ -29,8 +18,21 @@ func NewClient(timeout time.Duration) Client {
 	}
 }
 
-func (c *Client) GetPokemons(url string) (locationAreaResponse, error) {
-	var result = locationAreaResponse{}
+var cache = pokecache.NewCache(5 * time.Minute)
+
+func (c *Client) Get[T any](url string) (T, error) {
+	var result T
+
+	cachedData, ok := cache.Get(url)
+
+	if ok {
+		err := json.Unmarshal(cachedData, &result)
+		if err != nil {
+			return result, err
+		}
+
+		return result, nil
+	}
 
 	req, err := http.NewRequest("GET", url, nil)
 	if err != nil {
@@ -42,12 +44,34 @@ func (c *Client) GetPokemons(url string) (locationAreaResponse, error) {
 	}
 	defer res.Body.Close()
 
+	if res.StatusCode < 200 || res.StatusCode > 299 {
+		return result, fmt.Errorf("unexpected status: %s", res.Status)
+	}
+
 	bytesRes, err := io.ReadAll(res.Body)
 	if err != nil {
 		return result, err
 	}
 
-	json.Unmarshal(bytesRes, &result)
+	cache.Add(url, bytesRes)
+
+	err = json.Unmarshal(bytesRes, &result)
+	if err != nil {
+		var zero T
+		return zero, err
+	}
 
 	return result, nil
+}
+
+func (c *Client) GetLocAreas(url string) (locationAreaResponse, error) {
+	res, err := c.Get[locationAreaResponse](url)
+
+	return res, err
+}
+
+func (c *Client) GetPokemonsByLocation(url string) (pokemonsByLocationResponse, error) {
+	res, err := c.Get[pokemonsByLocationResponse](url)
+
+	return res, err
 }
