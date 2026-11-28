@@ -10,20 +10,19 @@ import (
 	"github.com/pablosukaban/go-pokedex/pokecache"
 )
 
-func NewClient(timeout time.Duration) Client {
+func NewClient(timeout, cacheInterval time.Duration) Client {
 	return Client{
 		httpClient: http.Client{
 			Timeout: timeout,
 		},
+		cache: pokecache.NewCache(cacheInterval),
 	}
 }
-
-var cache = pokecache.NewCache(5 * time.Minute)
 
 func (c *Client) Get[T any](url string) (T, error) {
 	var result T
 
-	cachedData, ok := cache.Get(url)
+	cachedData, ok := c.cache.Get(url)
 
 	if ok {
 		err := json.Unmarshal(cachedData, &result)
@@ -53,7 +52,7 @@ func (c *Client) Get[T any](url string) (T, error) {
 		return result, err
 	}
 
-	cache.Add(url, bytesRes)
+	c.cache.Add(url, bytesRes)
 
 	err = json.Unmarshal(bytesRes, &result)
 	if err != nil {
@@ -72,6 +71,12 @@ func (c *Client) GetLocAreas(url string) (locationAreaResponse, error) {
 
 func (c *Client) GetPokemonsByLocation(url string) (pokemonsByLocationResponse, error) {
 	res, err := c.Get[pokemonsByLocationResponse](url)
+
+	return res, err
+}
+
+func (c *Client) GetPokemonByName(url string) (PokemonByNameResponse, error) {
+	res, err := c.Get[PokemonByNameResponse](url)
 
 	return res, err
 }

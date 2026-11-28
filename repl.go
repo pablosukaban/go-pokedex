@@ -15,6 +15,7 @@ const (
 	HELP_COMMAND    = "help"
 	EXIT_COMMAND    = "exit"
 	EXPLORE_COMMAND = "explore"
+	CATCH_COMMAND   = "catch"
 )
 
 func getCommands() map[string]cliCommand {
@@ -44,6 +45,11 @@ func getCommands() map[string]cliCommand {
 			description: "Explore a location",
 			callback:    commandExplore,
 		},
+		"catch": {
+			name:        "catch <pokemon_name>",
+			description: "Attempt to catch a pokemon",
+			callback:    catchCommand,
+		},
 	}
 }
 
@@ -52,6 +58,7 @@ type config struct {
 	pokeAPI    pokeapi.Client
 	mapURLNext string
 	mapURLPrev string
+	pokedex    map[string]pokeapi.PokemonByNameResponse
 }
 
 type cliCommand struct {

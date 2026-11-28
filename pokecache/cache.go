@@ -15,10 +15,10 @@ type Cache struct {
 	mu   *sync.Mutex
 }
 
-func NewCache(interval time.Duration) *Cache {
+func NewCache(interval time.Duration) Cache {
 	ticker := time.NewTicker(interval)
 
-	cache := &Cache{
+	cache := Cache{
 		data: map[string]cacheEntry{},
 		mu:   &sync.Mutex{},
 	}
