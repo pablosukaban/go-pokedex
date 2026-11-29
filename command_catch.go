@@ -16,7 +16,7 @@ func tryCatch(baseExp int) bool {
 	return rand.IntN(baseExp) < catchThreshold
 }
 
-func catchCommand(cfg *config, args ...string) error {
+func commandCatch(cfg *config, args ...string) error {
 	if len(args) != 1 {
 		return fmt.Errorf("need pokemon name")
 	}

@@ -16,6 +16,7 @@ const (
 	EXIT_COMMAND    = "exit"
 	EXPLORE_COMMAND = "explore"
 	CATCH_COMMAND   = "catch"
+	INSPECT_COMMAND = "inspect"
 )
 
 func getCommands() map[string]cliCommand {
@@ -48,7 +49,11 @@ func getCommands() map[string]cliCommand {
 		"catch": {
 			name:        "catch <pokemon_name>",
 			description: "Attempt to catch a pokemon",
-			callback:    catchCommand,
+			callback:    commandCatch,
+		},
+		"inspect": {
+			name:     "inspect <pokemon_name>",
+			callback: commandInspect,
 		},
 	}
 }
