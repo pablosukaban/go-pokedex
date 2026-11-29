@@ -17,6 +17,7 @@ const (
 	EXPLORE_COMMAND = "explore"
 	CATCH_COMMAND   = "catch"
 	INSPECT_COMMAND = "inspect"
+	POKEDEX_COMMAND = "pokedex"
 )
 
 func getCommands() map[string]cliCommand {
@@ -54,6 +55,10 @@ func getCommands() map[string]cliCommand {
 		"inspect": {
 			name:     "inspect <pokemon_name>",
 			callback: commandInspect,
+		},
+		"pokedex": {
+			name:     "pokedex",
+			callback: commandPokedex,
 		},
 	}
 }
